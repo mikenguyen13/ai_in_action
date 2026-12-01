@@ -175,7 +175,7 @@ def cite_box(work: dict, chapter: str | None, url: str, stem: str) -> str:
 .cite-this-page {{ margin-top: 2.5rem; padding: 1rem 1.25rem; border-left: 4px solid var(--bs-primary, #2780e3);
   background: rgba(127, 127, 127, .07); border-radius: .25rem; }}
 .cite-this-page h2 {{ font-size: 1.15rem; margin-top: 0; border-bottom: 0; }}
-.cite-this-page .cite-apa {{ margin-bottom: .5rem; padding-left: 2em; text-indent: -2em; }}
+.cite-this-page .cite-apa {{ margin-bottom: .5rem; padding-left: 2em; text-indent: -2em; overflow-wrap: anywhere; }}
 .cite-this-page summary {{ cursor: pointer; }}
 .cite-this-page pre, .cite-this-page pre code {{ margin: .5rem 0 0; white-space: pre-wrap; word-break: break-all; }}
 </style>
@@ -199,8 +199,12 @@ def process(path: pathlib.Path, out_dir: pathlib.Path, work: dict) -> bool:
     if rel != "index.html" and not chapter:
         return False
     url = work["url"] if rel == "index.html" else work["url"].rstrip("/") + "/" + rel
-    text = text.replace("</head>", head_block(work, chapter, url) + "\n</head>", 1)
-    text = text.replace("</main>", cite_box(work, chapter, url, path.stem) + "\n</main>", 1)
+    head_anchor = "<!-- canonical:begin -->" if "<!-- canonical:begin -->" in text else "</head>"
+    text = text.replace(head_anchor, head_block(work, chapter, url) + "\n" + head_anchor, 1)
+    # Before the AI-assistant box (scripts/assistant_box.py) when it is there, so the
+    # order at the end of a chapter does not depend on which script ran last.
+    anchor = "<!-- assistant-box:begin -->" if "<!-- assistant-box:begin -->" in text else "</main>"
+    text = text.replace(anchor, cite_box(work, chapter, url, path.stem) + "\n" + anchor, 1)
     path.write_text(text, encoding="utf-8", newline="")
     return True
 
