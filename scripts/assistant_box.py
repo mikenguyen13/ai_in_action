@@ -54,9 +54,9 @@ def box() -> str:
 <li><strong>ChatGPT</strong> (web, paid plans): Settings → Apps → Advanced: turn on developer mode, then create a connector with the address above and no authentication.</li>
 <li><strong>Gemini</strong> (gemini.google.com): Settings → Connectors → Custom; paste the address above.</li>
 <li><strong>Le Chat, Perplexity, Copilot Studio</strong>: add a custom MCP connector with the address above and no authentication.</li>
-<li><strong>Claude Code</strong>: <code>claude mcp add --transport http research-methods {e(ENDPOINT)}</code></li>
-<li><strong>Gemini CLI</strong>: <code>gemini mcp add --transport http research-methods {e(ENDPOINT)}</code></li>
-<li><strong>Codex</strong>: <code>codex mcp add research-methods --url {e(ENDPOINT)}</code></li>
+<li><strong>Claude Code</strong>: <code>claude mcp add --transport http research-methods &quot;{e(ENDPOINT)}&quot;</code></li>
+<li><strong>Gemini CLI</strong>: <code>gemini mcp add --transport http research-methods &quot;{e(ENDPOINT)}&quot;</code></li>
+<li><strong>Codex</strong>: <code>codex mcp add research-methods --url &quot;{e(ENDPOINT)}&quot;</code></li>
 </ul>
 <p><a href="{SERVER}/?src={SRC}#setup">Windsurf, Zed, and every other assistant</a></p>
 </details>
