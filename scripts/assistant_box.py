@@ -3,7 +3,8 @@
 The box sits at the end of each chapter (after the text, before the previous/next
 links) and gives the Research Methods Library MCP endpoint with this book's source
 label (``?src=book-ai-in-action``, counted per source by the server), a copy button,
-Cursor and VS Code install buttons, and a link to the setup page. The home page
+Cursor and VS Code install buttons, and a collapsed list of setup steps for
+Claude, ChatGPT, Gemini, and other assistants. The home page
 carries the same content in its "Use this book in your AI assistant" section
 (index.qmd), so index.html is skipped.
 
@@ -27,7 +28,8 @@ BEGIN, END = "<!-- assistant-box:begin -->", "<!-- assistant-box:end -->"
 SKIP = {"index.html", "about.html", "privacy.html", "cookies.html", "search.html", "404.html"}
 
 SERVER = "https://research-methods-mcp.vercel.app"
-ENDPOINT = f"{SERVER}/mcp?src=book-ai-in-action"
+SRC = "book-ai-in-action"
+ENDPOINT = f"{SERVER}/mcp?src={SRC}"
 CURSOR = "https://cursor.com/en/install-mcp?name=research-methods&config=" + urllib.parse.quote(
     base64.b64encode(json.dumps({"url": ENDPOINT}, separators=(",", ":")).encode()).decode(), safe=""
 )
@@ -42,11 +44,22 @@ def box() -> str:
     e = html.escape
     return f"""{BEGIN}
 <aside class="assistant-box" aria-label="Use this book with your AI assistant">
-<p class="assistant-lead"><strong>Use this book with your AI assistant.</strong> Ask questions about this book in Claude, Cursor, VS Code, or ChatGPT, with answers that cite the section.</p>
+<p class="assistant-lead"><strong>Use this book with your AI assistant.</strong> Ask questions about this book in Claude, ChatGPT, Gemini, Copilot, Cursor, or any assistant that supports MCP, with answers that cite the section.</p>
 <p class="assistant-endpoint"><code>{e(ENDPOINT)}</code> <button type="button" class="assistant-copy" data-copy="{e(ENDPOINT, quote=True)}">Copy</button></p>
 <p class="assistant-install"><a href="{e(CURSOR, quote=True)}"><img src="{e(CURSOR_BADGE, quote=True)}" alt="Add to Cursor" height="20" loading="lazy"></a>
-<a href="{e(VSCODE, quote=True)}"><img src="{e(VSCODE_BADGE, quote=True)}" alt="Install in VS Code" height="20" loading="lazy"></a>
-<a href="{SERVER}/">Setup for Claude, ChatGPT, and other assistants</a></p>
+<a href="{e(VSCODE, quote=True)}"><img src="{e(VSCODE_BADGE, quote=True)}" alt="Install in VS Code" height="20" loading="lazy"></a></p>
+<details class="assistant-more"><summary>Set up in Claude, ChatGPT, Gemini, and others</summary>
+<ul>
+<li><strong>Claude</strong> (web, desktop, mobile): Settings → Connectors → Add custom connector; paste the address above.</li>
+<li><strong>ChatGPT</strong> (web, paid plans): Settings → Apps → Advanced: turn on developer mode, then create a connector with the address above and no authentication.</li>
+<li><strong>Gemini</strong> (gemini.google.com): Settings → Connectors → Custom; paste the address above.</li>
+<li><strong>Le Chat, Perplexity, Copilot Studio</strong>: add a custom MCP connector with the address above and no authentication.</li>
+<li><strong>Claude Code</strong>: <code>claude mcp add --transport http research-methods &quot;{e(ENDPOINT)}&quot;</code></li>
+<li><strong>Gemini CLI</strong>: <code>gemini mcp add --transport http research-methods &quot;{e(ENDPOINT)}&quot;</code></li>
+<li><strong>Codex</strong>: <code>codex mcp add research-methods --url &quot;{e(ENDPOINT)}&quot;</code></li>
+</ul>
+<p><a href="{SERVER}/?src={SRC}#setup">Windsurf, Zed, and every other assistant</a></p>
+</details>
 </aside>
 <style>
 .assistant-box {{ margin-top: 1.5rem; padding: .6rem .9rem; font-size: .85rem; line-height: 1.45;
@@ -57,6 +70,11 @@ def box() -> str:
   border-radius: .2rem; background: transparent; color: inherit; }}
 .assistant-box .assistant-install {{ display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }}
 .assistant-box .assistant-install img {{ height: 20px; width: auto; vertical-align: middle; }}
+.assistant-box .assistant-more {{ margin: .25rem 0; }}
+.assistant-box .assistant-more summary {{ cursor: pointer; color: var(--bs-link-color, inherit); }}
+.assistant-box .assistant-more ul {{ margin: .25rem 0; padding-left: 1.1rem; }}
+.assistant-box .assistant-more li {{ margin: 0; }}
+.assistant-box .assistant-more code {{ overflow-wrap: anywhere; word-break: break-all; }}
 </style>
 <script>
 document.querySelectorAll(".assistant-copy").forEach(function (b) {{
